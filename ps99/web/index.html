@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS99 Helper</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🎯</text></svg>">
+</head>
+<body>
+
+<!-- The hand-drawn wobble. Turbulence displaces whatever it is applied to, so
+     it is only ever applied to an outline ring on a pseudo element -- running
+     it over a card would smear every number inside. baseFrequency sets how
+     jittery the line is; scale sets how far it wanders. -->
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <filter id="doodle" x="-12%" y="-12%" width="124%" height="124%" filterUnits="objectBoundingBox">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<!-- chunky stroke icons, inherit currentColor -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></symbol>
+  <symbol id="ic-party" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 8.5 8.5 21 3 15.5 15.5 3 21Z"/><path d="M10 14 3 21"/><path d="M13.5 5.5 15 7M18.5 10.5 20 12M8 4v2M4 8h2"/></symbol>
+  <symbol id="ic-sword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3v5h-5"/><path d="M21 3 11 13"/><path d="m8.5 15.5-5 5"/><path d="m6 12 6 6"/><path d="m4 18 2 2"/></symbol>
+  <symbol id="ic-rec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-shape" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/><path d="M11 7h6v6"/></symbol>
+  <symbol id="ic-diff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4v10M18 20V10"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="6" r="2.6"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M22 12h-3M5 12H2M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M18.4 18.4l-2.1-2.1M7.7 7.7 5.6 5.6"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.6 2.2"/></symbol>
+  <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 10v4M12 17v.2"/></symbol>
+  <symbol id="ic-egg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.5c4 0 7.2 6 7.2 10.6A7.2 7.2 0 0 1 12 21.5a7.2 7.2 0 0 1-7.2-8.4C4.8 8.5 8 2.5 12 2.5Z"/><path d="M9 13.5a3 3 0 0 0 6 0" stroke-linecap="round"/></symbol>
+  <symbol id="ic-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/></symbol>
+  <symbol id="ic-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="7" rx="8" ry="3.4"/><path d="M4 7v10c0 1.9 3.6 3.4 8 3.4s8-1.5 8-3.4V7" stroke-linecap="round"/><path d="M4 12c0 1.9 3.6 3.4 8 3.4s8-1.5 8-3.4"/></symbol>
+  <symbol id="ic-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="7.5" cy="16.5" r="4"/><path d="m10.5 13.5 9-9M16.5 7.5l2 2M19.5 4.5l2.2 2.2"/></symbol>
+  <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="ic-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5v-7Z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></symbol>
+  <symbol id="ic-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h12l-2.5 4L17 13H5"/></symbol>
+  <symbol id="ic-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 3h11v18H4z"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><path d="M15 12h6M18 9l3 3-3 3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11h18v10H3z"/><path d="M3 7h18v4H3zM12 7v14"/><path d="M12 7S9.5 3 7.5 4.2 9 7 12 7Zm0 0s2.5-4 4.5-2.8S15 7 12 7Z"/></symbol>
+  <symbol id="ic-brick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h18v6H3zM3 13h18v6H3z"/><path d="M9 5v6M15 13v6"/></symbol>
+  <symbol id="ic-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0Z"/><path d="M12 17v5"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v5H6.5A2.5 2.5 0 0 1 4 19.5Z"/><path d="M9 6.5h7M9 10h5"/></symbol>
+  <symbol id="ic-scope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3M12 19v3M22 12h-3M5 12H2"/></symbol>
+  <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-.7 4.5"/><path d="M20 4v7h-7"/></symbol>
+</svg>
+
+<!-- ============ left icon rail ============ -->
+<nav id="rail">
+  <div class="logo"><svg><use href="#ic-pulse"/></svg></div>
+  <div class="railbtn active" data-pane="live"><svg><use href="#ic-pulse"/></svg><span class="cap">Live &amp; watchdog</span></div>
+  <div class="railbtn" data-pane="rank"><svg><use href="#ic-flag"/></svg><span class="cap">Rank board</span></div>
+  <div class="railbtn" data-pane="event"><svg><use href="#ic-party"/></svg><span class="cap">Fiesta event</span></div>
+  <div class="railbtn" data-pane="index"><svg><use href="#ic-book"/></svg><span class="cap">Item index</span></div>
+  <div class="railbtn" data-pane="diag"><svg><use href="#ic-scope"/></svg><span class="cap">Log diagnostics</span></div>
+  <div class="railbtn" data-pane="loadout"><svg><use href="#ic-sword"/></svg><span class="cap">Loadout</span></div>
+  <div class="railbtn" data-pane="recorder"><svg><use href="#ic-rec"/></svg><span class="cap">Recorder</span></div>
+  <div class="railbtn" data-pane="shapes"><svg><use href="#ic-shape"/></svg><span class="cap">Shape catalog</span></div>
+  <div class="railbtn" data-pane="watch"><svg><use href="#ic-diff"/></svg><span class="cap">Config watcher</span></div>
+  <div class="railbtn" data-pane="auto"><svg><use href="#ic-plug"/></svg><span class="cap">Automation</span></div>
+  <div class="railbtn" data-pane="market"><svg><use href="#ic-coin"/></svg><span class="cap">Market &amp; wallet</span></div>
+  <div class="railbtn" data-pane="data"><svg><use href="#ic-gear"/></svg><span class="cap">Account &amp; settings</span></div>
+</nav>
+
+<!-- ============ main column ============ -->
+<div id="main">
+  <div id="head">
+    <div id="title">PS99 <span>Helper</span></div>
+    <div id="dot" title="supervisor"></div>
+    <div class="pill grow" id="stats"></div>
+    <button id="markBtn" class="go" title="Save the log window around this moment (5.2)">
+      <svg><use href="#ic-rec"/></svg>Mark</button>
+    <button id="refreshBtn" class="round" title="Reload this tab"><svg><use href="#ic-refresh"/></svg></button>
+  </div>
+
+  <div id="body">
+
+
+
+    <!-- ============ AUTOMATION ============ -->
+    <section class="pane" id="pane-auto">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill">
+          <button class="go" id="autoStart"><svg><use href="#ic-pulse"/></svg>Start</button>
+          <button id="autoStop"><svg><use href="#ic-alert"/></svg>Stop</button>
+          <button id="autoKill" title="Latch the kill switch immediately">Kill switch</button>
+          <button id="autoRehearse"><svg><use href="#ic-eye"/></svg>Rehearse</button>
+        </div>
+        <span class="dim" id="autoNote"></span>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <header><svg><use href="#ic-pulse"/></svg>Runner<span class="spec">7.1</span></header>
+          <div class="in"><div class="kv" id="autoState"></div>
+            <p class="note">Scroll&nbsp;Lock is the panic key — it latches the kill switch even
+              while the game holds focus. Every run also carries an event ceiling and a
+              wall-clock deadline.</p></div>
+        </div>
+
+        <div class="card">
+          <header><svg><use href="#ic-gear"/></svg>Run settings</header>
+          <div class="in">
+            <label class="fld"><span>Routine</span>
+              <select id="optRoutine"></select></label>
+            <label class="fld"><span>Dry run (send no input)</span>
+              <input type="checkbox" id="optDry" checked></label>
+            <label class="fld"><span>Spend cap (diamonds)</span>
+              <input type="number" id="optSpend" value="0" min="0" step="100000"></label>
+            <label class="fld"><span>Max minutes</span>
+              <input type="number" id="optMins" value="60" min="1" max="600"></label>
+            <label class="fld"><span>Max passes (0 = until stopped)</span>
+              <input type="number" id="optPasses" value="0" min="0"></label>
+            <label class="fld"><span>Dwell per server (s)</span>
+              <input type="number" id="optDwell" value="300" min="5"></label>
+            <label class="fld"><span>Maze tier to hold</span>
+              <input type="text" id="optMazeTier" value="325k" placeholder="325k"></label>
+            <label class="fld"><span>Raise the tier to reach it</span>
+              <input type="checkbox" id="optMazeRaise" checked></label>
+            <p class="note">Dry run is the default and stays on until you clear it. Nothing
+              reaches the OS while it is set — the steps still run, so you can watch a whole
+              pass safely.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <header><svg><use href="#ic-eye"/></svg>Vision calibration</header>
+          <div class="in"><div class="kv" id="visionBox"></div>
+            <p class="note">The buy path reads the plaza, because <strong>no live-listings
+              endpoint exists</strong> — the API publishes booth <em>history</em>, never what is on
+              a stand right now. Templates and digits must be taught once before prices can be
+              read; until then the sniper refuses to arm rather than guessing.</p></div>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-eye"/></svg>Calibrate — teach it where to look<span class="spec">7.1</span></header>
+          <div class="in">
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <button id="calGrab"><svg><use href="#ic-eye"/></svg>Capture window</button>
+              <select id="calKind" style="min-width:150px">
+                <option value="region">region — a number to read</option>
+                <option value="template">template — a thing to find or click</option>
+                <option value="glyph">glyph — one digit</option>
+              </select>
+              <input id="calName" placeholder="name" style="flex:1;min-width:160px">
+              <button class="go" id="calSave">Save box</button>
+              <button id="calRead">Test read</button>
+            </div>
+            <div class="row" id="calPresets" style="gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+            <div id="calStage" class="calstage"><span class="dim" id="calHint">Capture the window,
+              then drag a box over the thing you are naming.</span></div>
+            <div class="kv" id="calResult" style="margin-top:10px"></div>
+            <p class="note">Boxes are stored as <strong>fractions of the window</strong>, never
+              pixels — Roblox rescales its UI and a hardcoded pixel rots the first time the window
+              changes size. <strong>Test read</strong> is the step worth not skipping: a box two
+              pixels off reads <code>32,500</code> where the panel says <code>325,000</code>, and
+              nothing else will tell you. Digits are taught once, from this same screen — the
+              stylised font defeats general OCR, so the matcher uses glyphs you cut out yourself.</p>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-flag"/></svg>Routines</header>
+          <div class="tbl"><table><thead><tr><th>routine</th><th>ready</th><th>steps</th><th class="grow">what it does</th></tr></thead>
+            <tbody id="routineRows"></tbody></table></div>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-brick"/></svg>Watchlist — what to buy, and the most you'll pay</header>
+          <div class="in">
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <input id="wlItem" placeholder="item name, e.g. Huge Chill Parrot" style="flex:2;min-width:220px">
+              <input id="wlMax" type="number" placeholder="max price" style="flex:1;min-width:120px">
+              <button id="wlAdd">Add</button>
+            </div>
+            <div class="tbl" style="margin-top:10px"><table><thead><tr><th>item</th><th class="r">your cap</th>
+              <th class="r">tape VWAP</th><th class="r">RAP</th><th></th></tr></thead>
+              <tbody id="wlRows"></tbody></table></div>
+            <p class="note">Leave a cap blank to use a discount off observed value instead. A stand
+              is only bought when the price on the <em>confirm dialog</em> is also under the cap —
+              the sign and the dialog can disagree.</p>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-rec"/></svg>Live step log</header>
+          <div class="tbl"><table><thead><tr><th>time</th><th>step</th><th>state</th><th class="grow">detail</th></tr></thead>
+            <tbody id="autoSteps"></tbody></table></div>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-diff"/></svg>Rehearsal — the buy path against a synthetic plaza</header>
+          <div class="tbl"><table><thead><tr><th>scenario</th><th>outcome</th><th class="r">spent</th>
+            <th class="grow">bought</th><th class="grow">verdict</th></tr></thead>
+            <tbody id="rehearseRows"></tbody></table></div>
+          <p class="note">Runs the real state machine against scripted obstacles — empty plaza,
+            unreadable price, missing buy button, a sign that disagrees with the dialog, a join
+            that never lands. Only <code>clean</code> should ever spend.</p>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-door"/></svg>Recent runs</header>
+          <div class="tbl"><table><thead><tr><th>started</th><th>routine</th><th>mode</th>
+            <th>outcome</th><th class="r">spent</th><th>acquired</th></tr></thead>
+            <tbody id="autoHistory"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MARKET ============ -->
+    <section class="pane" id="pane-market">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill">
+          <button class="go" id="mktSnap"><svg><use href="#ic-refresh"/></svg>Snapshot prices</button>
+          <button id="mktSweep"><svg><use href="#ic-eye"/></svg>Sweep tape</button>
+          <button id="mktWatch"><svg><use href="#ic-alert"/></svg>Run watcher</button>
+        </div>
+        <span class="dim" id="mktNote"></span>
+      </div>
+      <div class="grid">
+
+        <div class="card">
+          <header><svg><use href="#ic-coin"/></svg>Wallet<span class="spec">public profile</span></header>
+          <div class="in"><div class="kv" id="walletBox"></div>
+            <p class="note">Live balances from the public <code>profile</code> view — no OAuth.
+              A read refreshes itself on the 30&nbsp;min cooldown.</p></div>
+        </div>
+
+        <div class="card">
+          <header><svg><use href="#ic-plug"/></svg>Public views<span class="spec">3.5</span></header>
+          <div class="in"><div class="kv" id="publicBox"></div>
+            <p class="note">Each view you enable in the in-game dashboard turns on a whole feature
+              here. Nothing needs a developer app.</p></div>
+        </div>
+
+        <div class="card">
+          <header><svg><use href="#ic-bars"/></svg>Data plane<span class="spec">6.7</span></header>
+          <div class="in"><div class="kv" id="planeBox"></div>
+            <p class="note">RAP is cached 4&nbsp;h upstream and has no public history —
+              the time series exists only here.</p></div>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-diff"/></svg>Tape vs RAP — where they disagree<span class="spec">6.8</span></header>
+          <div class="tbl"><table><thead><tr><th>asset</th><th>fills</th><th class="r">VWAP</th>
+            <th class="r">RAP</th><th class="r">premium</th><th class="r">low</th><th class="r">high</th></tr></thead>
+            <tbody id="mispriceRows"></tbody></table></div>
+          <p class="note">Observed booth/trade fills against the published average. Above 1× sells
+            rich, below 1× buys cheap. Variant is part of the asset — a golden is not the plain pet.
+            Rows with a dust-level RAP or an implausible ratio are filtered out as key mismatches,
+            not shown as arbitrage.</p>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-egg"/></svg>Realised luck, fitted per egg<span class="spec">4.3 / 6.2</span></header>
+          <div class="tbl"><table><thead><tr><th>egg</th><th class="r">opens</th><th class="r">rares</th>
+            <th class="r">expected</th><th class="r">luck</th><th class="grow">95% CI</th></tr></thead>
+            <tbody id="luckRows"></tbody></table></div>
+          <p class="note">Fitted from the lifetime ledger (<code>PurchasedEggs</code> ×
+            <code>PetHatchCount</code>) using only pets attributable to one egg. The common tier is
+            excluded — luck lifts the rares and the common absorbs it. This is the multiplier the
+            config never publishes.</p>
+        </div>
+
+        <div class="card wide3">
+          <header><svg><use href="#ic-gift"/></svg>What the balance actually buys<span class="spec">5.3</span></header>
+          <div class="tbl"><table><thead><tr><th>egg</th><th class="r">price</th><th class="grow">currency</th>
+            <th class="r">affordable</th><th class="grow">top pet</th><th class="r">1-in</th>
+            <th class="r">cost</th><th class="r">covered</th></tr></thead>
+            <tbody id="affordRows"></tbody></table></div>
+          <p class="note">Expected cost = price ÷ effective odds, with the fitted luck applied to the
+            rare tiers. “Covered” is how many times over the balance pays for one expected hit.</p>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-brick"/></svg>Thinnest supply at high RAP<span class="spec">6.9</span></header>
+          <div class="tbl"><table><thead><tr><th>asset</th><th>category</th><th class="r">RAP</th>
+            <th class="r">exists</th><th class="r">per unit</th></tr></thead>
+            <tbody id="scarceRows"></tbody></table></div>
+          <p class="note">A high RAP on a tiny supply is thin — the number is real but you cannot
+            sell at it. RAP saturates at 1e12, so the rarest assets have no usable RAP at all.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ LIVE ============ -->
+    <section class="pane active fill" id="pane-live">
+      <div class="grid top">
+        <div class="card">
+          <header><svg><use href="#ic-clock"/></svg>Current run<span class="spec">5.1</span></header>
+          <div class="in" id="liveRun"></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-alert"/></svg>Time lost<span class="spec">2.2</span></header>
+          <div class="in"><div class="kv" id="liveLoss"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-pulse"/></svg>Health rates<span class="spec">6.5</span></header>
+          <div class="in"><div class="kv" id="liveRates"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-eye"/></svg>Session<span class="spec">2.1</span></header>
+          <div class="in"><div class="kv" id="liveSession"></div></div>
+        </div>
+      </div>
+      <div class="grid bottom">
+        <div class="card wide">
+          <header><svg><use href="#ic-alert"/></svg>Alerts
+            <span class="spec"><button id="ackBtn">clear</button></span></header>
+          <div class="in" id="liveAlerts"></div>
+        </div>
+        <div class="card wide">
+          <header><svg><use href="#ic-eye"/></svg>Live feed
+            <span class="spec" id="feedFilters">
+              <button class="fl active" data-f="all">all</button><button class="fl" data-f="points">points</button><button class="fl" data-f="trouble">trouble</button><button class="fl" data-f="runs">runs</button>
+            </span></header>
+          <div class="in" id="feed"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ RANK BOARD ============ -->
+    <section class="pane" id="pane-rank">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill">
+          <button class="go" id="rkRefresh"><svg><use href="#ic-refresh"/></svg>Refresh board</button>
+          <button id="rkSnap"><svg><use href="#ic-rec"/></svg>Snapshot &amp; learn</button>
+          <button id="rkRun"><svg><use href="#ic-plug"/></svg>Work the board</button>
+        </div>
+        <span class="dim" id="rkNote"></span>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <header><svg><use href="#ic-flag"/></svg>Your rank</header>
+          <div class="in"><div class="kv" id="rkWho"></div>
+            <p class="note">The board, the targets and the progress all come out of
+              <code>profile.Goals</code>. <strong>Nothing here is read off the screen</strong> —
+              the quests were data all along.</p></div>
+        </div>
+
+        <div class="card">
+          <header><svg><use href="#ic-eye"/></svg>The two clocks</header>
+          <div class="in"><div class="kv" id="rkClocks"></div>
+            <p class="note">A public view refreshes on your own 30&nbsp;min cooldown, so
+              progress is <em>right</em> but can be half an hour old. Calibrate
+              <code>rank_goal_1..4</code> in the Automation tab and the live number on the
+              quest card fills the gap. Without it everything still works, just slower.</p></div>
+        </div>
+
+        <div class="card">
+          <header><svg><use href="#ic-scope"/></svg>Learning the verbs</header>
+          <div class="in"><div class="kv" id="rkLearn"></div>
+            <p class="note">The API says <code>Type: 21</code> and never says what 21 means.
+              Each snapshot lines the four goals up against 68 Statistics counters; a counter
+              that moves by exactly the same amount, twice, <em>is</em> the goal. Until then
+              the row below says so instead of pretending.</p></div>
+        </div>
+
+        <div class="card full">
+          <header><svg><use href="#ic-bars"/></svg>The board — four goals, ten stars</header>
+          <div class="tbl"><table><thead><tr>
+            <th>★</th><th class="grow">task</th><th>certainty</th><th class="r">progress</th>
+            <th class="r">left</th><th class="r">rate/h</th><th class="r">ETA</th>
+            <th class="grow">how</th></tr></thead>
+            <tbody id="rkGoals"></tbody></table></div>
+          <p class="note" id="rkBasis"></p>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-gift"/></svg>What this rank still owes you</header>
+          <div class="tbl"><table><thead><tr><th class="r">★ needed</th><th class="grow">reward</th>
+            <th class="r">amount</th><th>state</th></tr></thead>
+            <tbody id="rkRewards"></tbody></table></div>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-book"/></svg>Goal types — what each one turned out to be</header>
+          <div class="tbl"><table><thead><tr><th>type</th><th class="grow">reading</th>
+            <th>certainty</th><th class="grow">basis</th><th class="r">seen</th>
+            <th></th></tr></thead>
+            <tbody id="rkTypes"></tbody></table></div>
+          <p class="note">A type you already know the name of can be typed in — a human label
+            beats a guess and loses to a confirmation. Names are never overwritten by the
+            correlation engine once you have set them.</p>
+        </div>
+
+        <div class="card wide">
+          <header><svg><use href="#ic-clock"/></svg>Goals you have finished</header>
+          <div class="tbl"><table><thead><tr><th>seen</th><th>type</th><th class="r">amount</th>
+            <th class="r">★</th><th>outcome</th><th class="r">took</th></tr></thead>
+            <tbody id="rkHistory"></tbody></table></div>
+          <p class="note">A goal UID that stops being served after reaching its amount was
+            completed; one that stops short was rerolled. These measured durations are a
+            better ETA than any rate model.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EVENT (owns the maze runs) ============ -->
+    <section class="pane" id="pane-event">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill subs" data-group="event">
+          <div class="sub active" data-sub="runs">Maze runs</div>
+          <div class="sub" data-sub="odds">Egg odds</div>
+          <div class="sub" data-sub="yield">Yield chain</div>
+          <div class="sub" data-sub="points">Points</div>
+          <div class="sub" data-sub="pulls">Live odds</div>
+        </div>
+      </div>
+
+      <div class="subpane active" id="sub-runs">
+        <div class="grid">
+          <div class="card">
+            <header><svg><use href="#ic-flag"/></svg>Maze tier<span class="spec">9.2</span></header>
+            <div class="in">
+              <div class="kv" id="tierBox"></div>
+              <div class="row" style="gap:8px;margin-top:10px">
+                <input id="tierTarget" type="text" value="400k" style="flex:1;min-width:90px"
+                  placeholder="400k">
+                <button id="tierGo">Time to reach</button>
+              </div>
+              <p class="note">The tier is the one event number that is in neither the API nor
+                the log — it only exists as pixels on the <em>Maze Progress</em> banner, so this
+                is built from readings <code>maze_keeper</code> banks as it goes. The rate counts
+                <strong>rises the game made on its own</strong>: intervals that start from a
+                keeper press are dropped whole, or the selector snapping back to the latest tier
+                would read as an enormous gain. Hours are hours of <em>play</em>, not calendar
+                hours — gaps over 20 minutes are not counted as slow progress.</p>
+            </div>
+          </div>
+          <div class="card wide">
+            <header><svg><use href="#ic-bars"/></svg>Run durations
+              <span class="spec" id="sparkNote"></span></header>
+            <div class="in"><div class="spark" id="spark"></div></div>
+          </div>
+          <div class="card">
+            <header><svg><use href="#ic-bars"/></svg>Distribution</header>
+            <div class="in"><div class="kv" id="runDist"></div></div>
+          </div>
+          <div class="card">
+            <header><svg><use href="#ic-alert"/></svg>Hangs &amp; defects</header>
+            <div class="in"><div class="kv" id="runDefects"></div>
+              <p class="note">The maze is a Fiesta mechanic, so its telemetry lives here. Six
+                interventions per session recover ~20 minutes (2.2).</p></div>
+          </div>
+          <div class="card wide">
+            <header><svg><use href="#ic-bars"/></svg>Every run<span class="spec" id="runsNote"></span></header>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>#</th><th>start</th><th class="num">seconds</th><th class="num">room2</th>
+                  <th class="num">unreachable</th><th class="num">recovered</th><th class="num">prize</th></tr></thead>
+                <tbody id="runRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpane" id="sub-odds">
+        <div class="card wide">
+          <header><svg><use href="#ic-egg"/></svg>Odds explorer
+            <span class="spec">4.1 / 4.2</span></header>
+          <div class="in">
+            <div class="row">
+              <select id="eggCat">
+                <option value="PinataFiesta">Pinata Fiesta eggs</option>
+                <option value="Machine Eggs">Machine eggs</option>
+              </select>
+              <label>luck ×<input type="number" id="luck" value="1" min="1" step="1"></label>
+              <button class="go" id="loadOdds"><svg><use href="#ic-refresh"/></svg>Apply</button>
+              <span class="dim" id="oddsNote"></span>
+            </div>
+          </div>
+          <div class="tbl">
+            <table>
+              <thead><tr><th></th><th>egg</th><th></th><th>pet</th><th class="num">chance</th><th class="num">1 in</th>
+                <th class="num">cost</th><th class="num">for 90%</th><th></th></tr></thead>
+              <tbody id="oddsRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpane" id="sub-yield">
+        <div class="grid">
+          <div class="card">
+            <header><svg><use href="#ic-coin"/></svg>Yield chain<span class="spec">5.3</span></header>
+            <div class="in">
+              <div class="row"><label>coins per run <input type="number" id="coinsPerRun" value="1200" step="100"></label></div>
+              <div class="kv" id="yieldBox" style="margin-top:8px"></div>
+              <p class="note">Run cadence → coins/hour → eggs/hour. This is what turns
+                "59 minutes lost" into "N fewer eggs".</p>
+            </div>
+          </div>
+          <div class="card">
+            <header><svg><use href="#ic-egg"/></svg>Cost of a target<span class="spec">4.1</span></header>
+            <div class="in">
+              <div class="row">
+                <input type="text" id="calcEgg" class="wide" placeholder="egg (click a row in Egg odds)">
+              </div>
+              <div class="row">
+                <input type="text" id="calcPet" class="wide" placeholder="pet">
+                <button class="go" id="calcGo">Cost</button>
+              </div>
+              <div class="kv" id="calcBox" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="subpane" id="sub-points">
+        <div class="grid">
+          <div class="card">
+            <header><svg><use href="#ic-gift"/></svg>Point events seen<span class="spec">from the log</span></header>
+            <div class="in"><div class="kv" id="pointsBox"></div>
+              <p class="note">Prize rooms are the log-visible point moment: reaching one is where
+                Fiesta Gift points come from. The feed tags each with a gift icon.</p></div>
+          </div>
+          <div class="card">
+            <header><svg><use href="#ic-alert"/></svg>Why there is no live counter</header>
+            <div class="in">
+              <p class="note" style="margin-top:0">
+                The <b>+3 / +1</b> pop-ups, <b>Maze Progress &mdash; Tier</b> and the
+                <b>Fiesta Goals</b> sidebar are drawn client-side and <b>never written to the log</b>.
+                A full-vocabulary search over every retained log finds zero hits for
+                <code>points</code>, <code>Tier</code>, <code>Goals</code> or
+                <code>unlocked room</code>. SPEC 2.5 predicted exactly this.
+              </p>
+              <p class="note">Two ways to actually get the numbers:</p>
+              <div class="kv" id="pointsRoutes"></div>
+            </div>
+          </div>
+          <div class="card wide">
+            <header><svg><use href="#ic-gift"/></svg>Fiesta goals<span class="spec">5.3 &middot; needs auth</span></header>
+            <div class="in" id="goalsBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpane" id="sub-pulls">
+        <div class="card wide">
+          <header><svg><use href="#ic-diff"/></svg>Live-odds inference<span class="spec">6.2</span></header>
+          <div class="in">
+            <div class="row">
+              <input type="text" id="pullEgg" class="wide" placeholder="egg">
+              <input type="text" id="pullPet" class="wide" placeholder="pet">
+              <input type="number" id="pullN" value="1" min="1">
+              <button class="go" id="addPull">Log pull</button>
+            </div>
+            <p class="note">Top-tier odds are overridden at runtime by a server-side FastFlag (4.2),
+              so the config number can be confidently wrong on exactly the pets that matter. Logged
+              pulls build a Bayesian posterior over the real rate.</p>
+          </div>
+          <div class="tbl">
+            <table><thead><tr><th>pet</th><th class="num">hits</th><th class="num">posterior</th>
+              <th class="num">config</th><th class="grow">verdict</th></tr></thead>
+              <tbody id="inferRows"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOADOUT ============ -->
+
+    <!-- ============ ITEM INDEX ============ -->
+    <!-- Everything BIG Games publishes: 35 collections, one grid, with the art
+         they ship for it. Icons come from our own /img/<assetid>, which caches
+         to disk on first sight, so nothing on this page talks to another host. -->
+    <section class="pane" id="pane-index">
+      <div class="ix-bar">
+        <div class="row">
+          <div class="pill grow">
+            <input type="text" id="ixq" class="wide" placeholder="search 5,400 items — name, description, rarity, tag&hellip;" style="min-width:220px">
+            <select id="ixRarity"><option value="">any rarity</option></select>
+            <select id="ixSort">
+              <option value="name">A&ndash;Z</option>
+              <option value="rarity">rarity, high first</option>
+              <option value="new">recently changed</option>
+              <option value="coll">by collection</option>
+            </select>
+          </div>
+          <span class="dim" id="ixCount">&nbsp;</span>
+          <button class="go" id="ixWarm" title="Pre-fetch this shelf's artwork into the local cache">
+            <svg><use href="#ic-eye"/></svg>Cache art</button>
+          <button id="ixRefresh" title="Re-pull every collection from the API"><svg><use href="#ic-refresh"/></svg></button>
+        </div>
+        <div class="row"><div class="ix-shelf" id="ixShelf"></div></div>
+      </div>
+      <div class="ixgrid" id="ixGrid"></div>
+      <div class="row" style="justify-content:center;margin:10px 0 4px">
+        <button id="ixMore" style="display:none">Load more</button>
+      </div>
+      <p class="note" id="ixNote"></p>
+    </section>
+
+    <!-- ============ LOG DIAGNOSTICS ============ -->
+    <!-- 6.5. The counters said a thing happened N times; these say which
+         flavour of it, which is the half that tells you what to do. -->
+    <section class="pane" id="pane-diag">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill"><span class="dim" id="diagSession">&nbsp;</span></div>
+        <button class="go" id="diagLoad"><svg><use href="#ic-refresh"/></svg>Recompute</button>
+        <span class="dim">Everything here is read straight off the client&rsquo;s own log lines &mdash; nothing is inferred.</span>
+      </div>
+      <div class="grid">
+        <div class="card wide">
+          <header><svg><use href="#ic-alert"/></svg>Headline<span class="spec">6.5</span></header>
+          <div class="in"><div class="row" id="diagHead"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-brick"/></svg>Why rooms sat empty</header>
+          <div class="in"><div class="dist" id="dEmpty"></div>
+            <p class="note">seen / unreachable separate two defects with one symptom: the
+              generator placing nothing, versus placing loot behind a wall.</p></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-sword"/></svg>Damage stalls<span class="spec">AutoTap</span></header>
+          <div class="in">
+            <p class="sublab">why</p><div class="dist" id="dStallReason"></div>
+            <p class="sublab">where</p><div class="dist" id="dStallWhere"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-box"/></svg>Loot walled off</header>
+          <div class="in"><div class="dist" id="dStray"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-gift"/></svg>Prize rooms reached</header>
+          <div class="in"><div class="dist" id="dPrize"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-plug"/></svg>Events the client dropped</header>
+          <div class="in"><div class="dist" id="dRemote"></div>
+            <p class="note">the client&rsquo;s own queue overflowed &mdash; the display fell behind
+              the server, not the other way round.</p></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-alert"/></svg>Network &amp; assets</header>
+          <div class="in">
+            <p class="sublab">disconnects</p><div class="dist" id="dNet"></div>
+            <p class="sublab">assets that would not load</p><div class="dist" id="dAsset"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-door"/></svg>Teleports refused</header>
+          <div class="in"><div class="dist" id="dTele"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-clock"/></svg>Luck machine rows</header>
+          <div class="in"><div class="dist" id="dMachine"></div>
+            <p class="note">a row the client had to clone is a machine tier arriving
+              ahead of its own prefab.</p></div>
+        </div>
+        <div class="card wide">
+          <header><svg><use href="#ic-bars"/></svg>Every parsed event kind<span class="spec">2.1</span></header>
+          <div class="in"><div class="dist" id="dCounts"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-loadout">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill">
+          <label>potion mastery <input type="number" id="masteryLvl" value="0" min="0" max="99"></label>
+          <button class="go" id="loadLoadout"><svg><use href="#ic-refresh"/></svg>Apply</button>
+        </div>
+        <span class="dim">Every multiplier is published; only the endgame base is not (4.7).</span>
+      </div>
+      <div class="grid">
+        <div class="card wide">
+          <header><svg><use href="#ic-sword"/></svg>Diminishing returns<span class="spec">4.7 / 5.9</span></header>
+          <div class="in" id="advice"></div>
+        </div>
+        <div class="card wide">
+          <header><svg><use href="#ic-sword"/></svg>Damage enchants</header>
+          <div class="tbl">
+            <table><thead><tr><th></th><th>enchant</th><th class="num">tiers</th><th class="grow">power ladder</th>
+              <th class="num">max</th><th class="num">cap</th><th class="num">copies</th></tr></thead>
+              <tbody id="enchRows"></tbody></table>
+          </div>
+        </div>
+        <div class="card wide">
+          <header><svg><use href="#ic-clock"/></svg>Potion durations<span class="spec" id="potNote">4.8</span></header>
+          <div class="tbl">
+            <table><thead><tr><th></th><th class="grow">tier</th><th class="num">power</th>
+              <th class="num">base</th><th class="num">effective</th></tr></thead>
+              <tbody id="potRows"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-gift"/></svg>Charms</header>
+          <div class="in"><div class="dist" id="charmRows"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-bars"/></svg>Boosts<span class="spec">max %</span></header>
+          <div class="in"><div class="dist" id="boostRows"></div></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-clock"/></svg>Buffs<span class="spec">duration</span></header>
+          <div class="in"><div class="dist" id="buffRows"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RECORDER ============ -->
+    <section class="pane" id="pane-recorder">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill grow">
+          <input type="text" id="markNote" class="wide" placeholder="note — e.g. hatched Sombrero Corgi">
+          <label>window <input type="number" id="markMin" value="10"> min</label>
+          <button class="go" id="markBtn2"><svg><use href="#ic-rec"/></svg>Mark now</button>
+          <button id="capStart">Start capture</button>
+          <button id="capStop">Stop + save</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <header><svg><use href="#ic-rec"/></svg>Ring buffer<span class="spec">5.2</span></header>
+          <div class="in"><div class="kv" id="ringBox"></div>
+            <p class="note">Always on. You cannot press record before a 1-in-2,000,000 drop, so the
+              buffer already holds the window when you mark it.</p></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-key"/></svg>Quota meter<span class="spec">3.3 / 7.5</span></header>
+          <div class="in"><div class="kv" id="quotaBox"></div>
+            <div class="bar"><i id="quotaBar"></i></div>
+            <p class="note">48 fresh pulls per UTC day, shared with every app touching the account —
+              including the official site.</p></div>
+        </div>
+        <div class="card wide">
+          <header><svg><use href="#ic-box"/></svg>Saved marks</header>
+          <div class="tbl"><table><thead><tr><th>when</th><th class="grow">note</th><th class="num">lines</th><th>file</th></tr></thead>
+            <tbody id="markRows"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SHAPES ============ -->
+    <section class="pane" id="pane-shapes">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill grow">
+          <input type="text" id="shapeQ" class="wide" placeholder="filter shapes">
+          <button class="go" id="shapeGo">Search</button>
+          <button id="baseTop">Baseline top 20</button>
+          <button id="baseClear">Clear baseline</button>
+        </div>
+      </div>
+      <div class="card wide">
+        <header><svg><use href="#ic-shape"/></svg>Shape catalog<span class="spec" id="shapeNote"></span></header>
+        <div class="tbl">
+          <table><thead><tr><th class="num">count</th><th class="grow">shape</th><th>label</th><th></th></tr></thead>
+            <tbody id="shapeRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WATCH ============ -->
+    <section class="pane" id="pane-watch">
+      <div class="row" style="margin-bottom:8px">
+        <div class="pill">
+          <button class="go" id="scanNow"><svg><use href="#ic-refresh"/></svg>Scan now</button>
+          <button id="archRun"><svg><use href="#ic-box"/></svg>Archive logs</button>
+        </div>
+        <span class="dim" id="watchNote"></span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <header><svg><use href="#ic-diff"/></svg>Config watcher<span class="spec">6.1</span></header>
+          <div class="in"><div class="kv" id="watchBox"></div>
+            <p class="note">A config change moves <code>hashShort</code>. An FFlag change does not —
+              it only shows up in observed pulls. Seeing one without the other tells you which happened.</p></div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-box"/></svg>Archive<span class="spec">2.1</span></header>
+          <div class="in"><div class="kv" id="archBox"></div>
+            <p class="note">Roblox keeps ~2 days / 10 files and deletes the rest. Archives are
+              redacted on write (7.3).</p></div>
+        </div>
+        <div class="card wide">
+          <header><svg><use href="#ic-diff"/></svg>Detected changes</header>
+          <div class="tbl"><table><thead><tr><th>when</th><th>collection</th><th>item</th><th>kind</th><th>hash</th></tr></thead>
+            <tbody id="changeRows"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DATA ============ -->
+    <section class="pane" id="pane-data">
+      <div class="grid">
+        <div class="card">
+          <header><svg><use href="#ic-key"/></svg>OAuth<span class="spec">3.2</span></header>
+          <div class="in">
+            <div class="kv" id="authBox"></div>
+            <div class="row" style="margin-top:9px">
+              <button class="go" id="authStart">Authorise</button>
+              <button class="hot" id="authForget">Forget token</button>
+            </div>
+            <p class="note" id="authNote"></p>
+          </div>
+        </div>
+        <div class="card">
+          <header><svg><use href="#ic-gear"/></svg>Settings</header>
+          <div class="in">
+            <div id="setBox"></div>
+            <div class="row" style="margin-top:9px"><button class="go" id="saveSet">Save settings</button></div>
+          </div>
+        </div>
+        <div class="card wide">
+          <header><svg><use href="#ic-eye"/></svg>Client logs<span class="spec">2.1</span></header>
+          <div class="tbl"><table>
+            <thead><tr><th>client</th><th>started</th><th class="num">size</th><th></th></tr></thead>
+            <tbody id="logRows"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="toasts"></div>
+<div id="ixscrim"></div>
+<aside id="ixdrawer">
+  <div class="dh">
+    <div class="big" id="ixdArt"></div>
+    <div style="min-width:0">
+      <h3 id="ixdName">&nbsp;</h3>
+      <div class="meta" id="ixdMeta"></div>
+    </div>
+    <button class="close" id="ixdClose">&times;</button>
+  </div>
+  <div class="db" id="ixdBody"></div>
+</aside>
+<script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+# The app core runs on a bare Python 3.10+ install - stdlib only.
+
+# Desktop shell (recommended). Gives a real native window on the Edge WebView2
+# runtime that ships with Windows 10/11, instead of a browser window. Without
+# it the app falls back to Chromium app-mode, then to a plain browser tab.
+#   pip install pywebview
+pywebview>=5.0
+
+# Vision-plane dependencies (7.1) - not needed until the boost keeper's drift
+# check and the damage-calculator readout region land:
+#
+# windows-capture   # Windows.Graphics.Capture - per-window, works unfocused
+# opencv-python     # cv2.matchTemplate + a glyph atlas. NOT Tesseract (7.1)
+# numpy
